@@ -16,3 +16,7 @@ frontend/node_modules/
 # Logs and system files
 *.log
 .DS_Store
+
+# Backend generated files
+backend/node_modules/
+backend/dist/
