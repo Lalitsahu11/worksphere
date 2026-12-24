@@ -6,6 +6,8 @@ import helmet from "helmet";
 import healthRouter from "./routes/health.routes.js";
 import databaseRouter from "./routes/database.routes.js";
 import organizationsRouter from "./routes/organizations.routes.js";
+import usersRouter from "./routes/users.routes.js";
+import membershipsRouter from "./routes/memberships.routes.js";
 import errorHandler from "./middleware/error.middleware.js";
 
 const app = express();
@@ -19,6 +21,8 @@ app.use(express.json());
 app.use("/health", healthRouter);
 app.use("/db", databaseRouter);
 app.use("/organizations", organizationsRouter);
+app.use("/users", usersRouter);
+app.use("/memberships", membershipsRouter);
 
 // 404 Handler
 app.use((_req, res) => {
