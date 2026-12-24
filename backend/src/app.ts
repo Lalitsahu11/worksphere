@@ -1,20 +1,26 @@
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+
 import healthRouter from "./routes/health.routes.js";
 import databaseRouter from "./routes/database.routes.js";
+import organizationsRouter from "./routes/organizations.routes.js";
 import errorHandler from "./middleware/error.middleware.js";
 
 const app = express();
 
+// Security and middleware
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
 
+// API Routes
 app.use("/health", healthRouter);
 app.use("/db", databaseRouter);
+app.use("/organizations", organizationsRouter);
 
-// Handle unknown routes
+// 404 Handler
 app.use((_req, res) => {
   res.status(404).json({
     success: false,
@@ -22,7 +28,7 @@ app.use((_req, res) => {
   });
 });
 
-// Centralized error handler
+// Global Error Handler
 app.use(errorHandler);
 
 export default app;
