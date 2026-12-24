@@ -1,6 +1,7 @@
 
 import { Router } from "express";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import pool from "../config/database.js";
 
 const router = Router();
@@ -10,7 +11,6 @@ router.post("/register", async (req, res, next) => {
   try {
     const { full_name, email, password } = req.body;
 
-    // Validate required fields
     if (!full_name || !email || !password) {
       res.status(400).json({
         success: false,
@@ -38,7 +38,6 @@ router.post("/register", async (req, res, next) => {
       return;
     }
 
-    // Hash password before storing it
     const passwordHash = await bcrypt.hash(password, 12);
 
     const result = await pool.query(
@@ -62,6 +61,90 @@ router.post("/register", async (req, res, next) => {
       return;
     }
 
+    next(error);
+  }
+});
+
+// POST: Login user
+router.post("/login", async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      res.status(400).json({
+        success: false,
+        message: "Email and password are required",
+      });
+      return;
+    }
+
+    const normalizedEmail = String(email).trim().toLowerCase();
+
+    const result = await pool.query(
+      `SELECT id, full_name, email, password_hash, is_active
+       FROM users
+       WHERE email = $1`,
+      [normalizedEmail]
+    );
+
+    if (result.rows.length === 0) {
+      res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+      return;
+    }
+
+    const user = result.rows[0];
+
+    if (!user.is_active) {
+      res.status(403).json({
+        success: false,
+        message: "Your account is inactive",
+      });
+      return;
+    }
+
+    const passwordMatches = await bcrypt.compare(
+      password,
+      user.password_hash
+    );
+
+    if (!passwordMatches) {
+      res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+      return;
+    }
+
+    const jwtSecret = process.env.JWT_SECRET;
+
+    if (!jwtSecret) {
+      throw new Error("JWT_SECRET is not configured");
+    }
+
+    const token = jwt.sign(
+      {
+        sub: user.id,
+        email: user.email,
+      },
+      jwtSecret,
+      { expiresIn: "1h" }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Login successful",
+      token,
+      user: {
+        id: user.id,
+        full_name: user.full_name,
+        email: user.email,
+        is_active: user.is_active,
+      },
+    });
+  } catch (error) {
     next(error);
   }
 });
