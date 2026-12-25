@@ -1,27 +1,32 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { DashboardRole } from "./DashboardLayout";
 
-const navigation = [
-  { name: "Admin Dashboard", href: "/admin" },
-  { name: "Owner Dashboard", href: "/owner" },
-  { name: "Manager Dashboard", href: "/manager" },
-  { name: "Member Dashboard", href: "/member" },
-];
+const navigation: Record<
+  DashboardRole,
+  { name: string; href: string }[]
+> = {
+  admin: [{ name: "Admin Dashboard", href: "/admin" }],
+  owner: [{ name: "Owner Dashboard", href: "/owner" }],
+  manager: [{ name: "Manager Dashboard", href: "/manager" }],
+  member: [{ name: "Member Dashboard", href: "/member" }],
+};
 
-export default function Sidebar() {
+export default function Sidebar({ role }: { role: DashboardRole }) {
   const pathname = usePathname();
 
   return (
-    <aside className="min-h-screen w-64 bg-slate-900 p-6 text-white">
+    <aside className="min-h-screen w-64 shrink-0 bg-slate-900 p-6 text-white">
       <h2 className="mb-2 text-2xl font-bold">WorkSphere</h2>
       <p className="mb-8 text-sm text-slate-400">
         Project Management
       </p>
 
       <nav className="space-y-2">
-        {navigation.map((item) => {
+        {navigation[role].map((item) => {
           const active = pathname === item.href;
 
           return (

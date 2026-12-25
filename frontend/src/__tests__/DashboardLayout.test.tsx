@@ -1,3 +1,4 @@
+
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -23,31 +24,29 @@ describe("DashboardLayout", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders navigation links for all user roles", () => {
-    render(
-      <DashboardLayout>
-        <h1>Admin Dashboard</h1>
-      </DashboardLayout>
-    );
+  it.each([
+    ["admin", "Admin Dashboard", "/admin", "Platform Administrator"],
+    ["owner", "Owner Dashboard", "/owner", "Organization Owner"],
+    ["manager", "Manager Dashboard", "/manager", "Project Manager"],
+    ["member", "Member Dashboard", "/member", "Team Member"],
+  ] as const)(
+    "renders only the %s navigation",
+    (role, dashboard, href, title) => {
+      render(
+        <DashboardLayout role={role}>
+          <h1>{dashboard}</h1>
+        </DashboardLayout>
+      );
 
-    expect(screen.getByRole("link", { name: "Admin Dashboard" })).toHaveAttribute(
-      "href",
-      "/admin"
-    );
+      expect(
+        screen.getByRole("link", { name: dashboard })
+      ).toHaveAttribute("href", href);
 
-    expect(screen.getByRole("link", { name: "Owner Dashboard" })).toHaveAttribute(
-      "href",
-      "/owner"
-    );
+      expect(screen.getByText(title)).toBeInTheDocument();
 
-    expect(screen.getByRole("link", { name: "Manager Dashboard" })).toHaveAttribute(
-      "href",
-      "/manager"
-    );
-
-    expect(screen.getByRole("link", { name: "Member Dashboard" })).toHaveAttribute(
-      "href",
-      "/member"
-    );
-  });
+      expect(
+        screen.getAllByRole("link")
+      ).toHaveLength(1);
+    }
+  );
 });

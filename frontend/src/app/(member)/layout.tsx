@@ -1,3 +1,4 @@
+
 import DashboardLayout from "@/components/DashboardLayout";
 
 export default function MemberLayout({
@@ -5,5 +6,9 @@ export default function MemberLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <DashboardLayout>{children}</DashboardLayout>;
+  return (
+    <DashboardLayout role="member">
+      {children}
+    </DashboardLayout>
+  );
 }
