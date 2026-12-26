@@ -1,4 +1,5 @@
-
+import aiRouter from "./routes/ai.routes.js";
+import authMiddleware from "./middleware/auth.middleware.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -21,10 +22,11 @@ app.use(express.json());
 // API Routes
 app.use("/health", healthRouter);
 app.use("/db", databaseRouter);
-app.use("/organizations", organizationsRouter);
+app.use("/organizations", authMiddleware, organizationsRouter);
 app.use("/users", usersRouter);
-app.use("/memberships", membershipsRouter);
+app.use("/memberships", authMiddleware, membershipsRouter);
 app.use("/profile", profileRouter);
+app.use("/ai", authMiddleware, aiRouter);
 
 // 404 Handler
 app.use((_req, res) => {

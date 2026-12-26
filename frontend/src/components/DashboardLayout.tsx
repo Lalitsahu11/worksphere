@@ -1,5 +1,6 @@
 
 import Sidebar from "./Sidebar";
+import AIAssistant from "./AIAssistant";
 
 export type DashboardRole = "admin" | "owner" | "manager" | "member";
 
@@ -33,6 +34,8 @@ export default function DashboardLayout({
         </header>
 
         {children}
+
+        <AIAssistant />
       </main>
     </div>
   );

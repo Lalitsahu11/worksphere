@@ -3,7 +3,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { loginUser } from "@/lib/api";
+import { loginUser, getProfile } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,28 +13,52 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-    setLoading(true);
+  event.preventDefault();
+  setError("");
+  setLoading(true);
 
-    try {
-      const data = await loginUser(email, password);
+  try {
+    const data = await loginUser(email, password);
 
-      sessionStorage.setItem("worksphere_token", data.token);
-      sessionStorage.setItem(
-        "worksphere_user",
-        JSON.stringify(data.user)
-      );
+    sessionStorage.setItem("worksphere_token", data.token);
 
-      router.push("/admin");
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong"
-      );
-    } finally {
-      setLoading(false);
+    const profile = await getProfile(data.token);
+
+    sessionStorage.setItem(
+      "worksphere_user",
+      JSON.stringify({
+        ...data.user,
+        memberships: profile.memberships,
+      })
+    );
+
+    const role = profile.memberships?.[0]?.role;
+
+    const dashboardRoutes: Record<string, string> = {
+      admin: "/admin",
+      owner: "/owner",
+      manager: "/manager",
+      member: "/member",
+    };
+
+    if (!role || !dashboardRoutes[role]) {
+      sessionStorage.removeItem("worksphere_token");
+      sessionStorage.removeItem("worksphere_user");
+      throw new Error("No valid organization role found.");
     }
+
+    router.replace(dashboardRoutes[role]);
+  } catch (err) {
+    sessionStorage.removeItem("worksphere_token");
+    sessionStorage.removeItem("worksphere_user");
+
+    setError(
+      err instanceof Error ? err.message : "Something went wrong"
+    );
+  } finally {
+    setLoading(false);
   }
+}
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">

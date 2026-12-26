@@ -1,5 +1,5 @@
-
 import DashboardLayout from "@/components/DashboardLayout";
+import AuthGuard from "@/components/AuthGuard";
 
 export default function ManagerLayout({
   children,
@@ -7,8 +7,10 @@ export default function ManagerLayout({
   children: React.ReactNode;
 }) {
   return (
-    <DashboardLayout role="manager">
-      {children}
-    </DashboardLayout>
+    <AuthGuard>
+      <DashboardLayout role="manager">
+        {children}
+      </DashboardLayout>
+    </AuthGuard>
   );
 }

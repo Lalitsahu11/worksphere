@@ -1,5 +1,5 @@
-
 import DashboardLayout from "@/components/DashboardLayout";
+import AuthGuard from "@/components/AuthGuard";
 
 export default function MemberLayout({
   children,
@@ -7,8 +7,10 @@ export default function MemberLayout({
   children: React.ReactNode;
 }) {
   return (
-    <DashboardLayout role="member">
-      {children}
-    </DashboardLayout>
+    <AuthGuard>
+      <DashboardLayout role="member">
+        {children}
+      </DashboardLayout>
+    </AuthGuard>
   );
 }

@@ -7,6 +7,7 @@ const errorHandler: ErrorRequestHandler = (
   _next
 ) => {
   console.error("API Error:", err);
+  console.error("Error details:", err?.status, err?.message);
 
   res.status(500).json({
     success: false,
