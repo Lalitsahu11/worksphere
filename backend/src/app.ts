@@ -10,6 +10,7 @@ import organizationsRouter from "./routes/organizations.routes.js";
 import usersRouter from "./routes/users.routes.js";
 import membershipsRouter from "./routes/memberships.routes.js";
 import profileRouter from "./routes/profile.routes.js";
+import dashboardRouter from "./routes/dashboard.routes.js";
 import errorHandler from "./middleware/error.middleware.js";
 
 const app = express();
@@ -26,6 +27,7 @@ app.use("/organizations", authMiddleware, organizationsRouter);
 app.use("/users", usersRouter);
 app.use("/memberships", authMiddleware, membershipsRouter);
 app.use("/profile", profileRouter);
+app.use("/dashboard", authMiddleware, dashboardRouter);
 app.use("/ai", authMiddleware, aiRouter);
 
 // 404 Handler

@@ -53,3 +53,25 @@ export async function sendAIMessage(token: string, message: string) {
 
   return data;
 }
+
+export async function getOrganizationDashboard(
+  token: string,
+  organizationId: string
+) {
+  const response = await fetch(
+    `${API_BASE_URL}/dashboard/organization/${organizationId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Unable to fetch dashboard");
+  }
+
+  return data;
+}
