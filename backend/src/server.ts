@@ -3,6 +3,6 @@ import app from "./app.js";
 
 const PORT = Number(process.env.PORT) || 5001;
 
-app.listen(PORT, () => {
-  console.log(`WorkSphere API running on http://localhost:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`WorkSphere API running on port ${PORT}`);
 });
