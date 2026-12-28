@@ -7,7 +7,7 @@ export default function OwnerLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AuthGuard>
+    <AuthGuard role="owner">
       <DashboardLayout role="owner">
         {children}
       </DashboardLayout>

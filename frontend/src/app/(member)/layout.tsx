@@ -7,7 +7,7 @@ export default function MemberLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AuthGuard>
+    <AuthGuard role="member">
       <DashboardLayout role="member">
         {children}
       </DashboardLayout>

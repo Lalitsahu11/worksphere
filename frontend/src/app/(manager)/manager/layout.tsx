@@ -7,7 +7,7 @@ export default function ManagerLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AuthGuard>
+    <AuthGuard role="manager">
       <DashboardLayout role="manager">
         {children}
       </DashboardLayout>
